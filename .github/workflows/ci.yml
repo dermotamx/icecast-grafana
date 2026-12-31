@@ -1,0 +1,27 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  linux-installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y icecast2 ffmpeg
+          sudo sed -i 's#<source-password>[^<]*#<source-password>hackme#; s#<admin-password>[^<]*#<admin-password>hackme#' /etc/icecast2/icecast.xml
+          sudo sed -i 's/ENABLE=false/ENABLE=true/' /etc/default/icecast2
+          sudo systemctl restart icecast2
+          sleep 3
+          nohup ffmpeg -loglevel error -re -f lavfi -i sine=frequency=440 -c:a libmp3lame -b:a 128k -content_type audio/mpeg -ice_name "CI Radio" -f mp3 icecast://source:hackme@localhost:8000/live >/dev/null 2>&1 &
+          sleep 3
+          curl -s -A VLC/3 -m 120 -o /dev/null localhost:8000/live &
+      - run: |
+          pip install requests prometheus-client
+          cp grafana/dashboards/icecast.json exporter/exporter.py linux/
+          ./linux/install.sh --unattended --mode local --icecast-url http://localhost:8000 --admin-user admin --admin-password hackme --dir "$HOME/icg" --autostart n --lan n

@@ -1,0 +1,65 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  linux:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller requests prometheus-client
+      - run: pyinstaller --onefile --name icecast-exporter exporter/exporter.py
+      - run: |
+          d=icecast-grafana-linux-${{ matrix.arch }}
+          mkdir "$d"
+          cp linux/install.sh "$d/"
+          cp dist/icecast-exporter "$d/"
+          cp grafana/dashboards/icecast.json exporter/exporter.py "$d/"
+          tar -czf "$d.tar.gz" "$d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: "*.tar.gz"
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller requests prometheus-client
+      - run: pyinstaller --onefile --name icecast-exporter exporter/exporter.py
+      - shell: pwsh
+        run: |
+          $d = 'icecast-grafana-windows'
+          New-Item -ItemType Directory $d | Out-Null
+          Copy-Item windows/* $d -Exclude icecast-exporter.exe,icecast.json
+          Copy-Item dist/icecast-exporter.exe $d
+          Copy-Item grafana/dashboards/icecast.json $d
+          Compress-Archive $d "$d.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: "*.zip"
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" *.tar.gz *.zip --repo "${{ github.repository }}" --generate-notes

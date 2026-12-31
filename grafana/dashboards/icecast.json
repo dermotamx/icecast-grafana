@@ -1,0 +1,1405 @@
+{
+ "uid": "icecast",
+ "title": "Icecast",
+ "tags": [
+  "icecast"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 2,
+ "refresh": "10s",
+ "time": {
+  "from": "now-6h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "mount",
+    "label": "Mount",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "icecast-prometheus"
+    },
+    "query": {
+     "query": "label_values(icecast_listeners, mount)",
+     "refId": "m"
+    },
+    "refresh": 2,
+    "multi": true,
+    "includeAll": true,
+    "allValue": ".*",
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    },
+    "sort": 1
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 2,
+   "title": "Auditeurs",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(icecast_listeners{mount=~\"$mount\"})",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "title": "Pic sur la période",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "max_over_time(sum(icecast_listeners{mount=~\"$mount\"})[$__range:1m])",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "title": "Radios en ligne",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "count(icecast_listeners{mount=~\"$mount\"})",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "title": "Débit sortant",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(rate(icecast_bytes_sent_total{mount=~\"$mount\"}[1m]))*8",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "title": "Durée moyenne d'écoute",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(increase(icecast_session_duration_seconds_sum{mount=~\"$mount\"}[$__range]))/sum(increase(icecast_session_duration_seconds_count{mount=~\"$mount\"}[$__range]))",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "title": "Zappeurs (< 1 min)",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(increase(icecast_session_duration_seconds_bucket{mount=~\"$mount\",le=~\"60(\\\\.0)?\"}[$__range]))/sum(increase(icecast_session_duration_seconds_count{mount=~\"$mount\"}[$__range]))",
+     "legendFormat": "",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 1,
+   "title": "Radios — métadonnées en direct",
+   "type": "table",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 13
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_now_playing_info{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_mount_info{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_listeners{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "C"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_listeners_peak{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "D"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_bitrate_kbps{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "E"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_stream_uptime_seconds{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "F"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_probe_success{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "G"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_unique_ips{mount=~\"$mount\"}",
+     "legendFormat": "",
+     "format": "table",
+     "instant": true,
+     "range": false,
+     "refId": "H"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "filterable": true,
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Radio"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Artiste"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Titre en cours"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Genre"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Description"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Mount"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Auditeurs"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "gauge",
+         "mode": "gradient"
+        }
+       },
+       {
+        "id": "min",
+        "value": 0
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "En ligne"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "s"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Bitrate"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "kbps"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Flux OK"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "1": {
+            "text": "OK",
+            "color": "green"
+           },
+           "0": {
+            "text": "KO",
+            "color": "red"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Auditeurs",
+      "desc": true
+     }
+    ],
+    "footer": {
+     "show": true,
+     "reducer": [
+      "sum"
+     ],
+     "fields": [
+      "Auditeurs"
+     ]
+    }
+   },
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "mount",
+      "mode": "outer"
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Time 1": true,
+       "Time 2": true,
+       "Time 3": true,
+       "Time 4": true,
+       "Time 5": true,
+       "Time 6": true,
+       "Time 7": true,
+       "Time 8": true,
+       "Time 9": true,
+       "Time 10": true,
+       "Time 11": true,
+       "__name__": true,
+       "__name__ 1": true,
+       "__name__ 2": true,
+       "__name__ 3": true,
+       "__name__ 4": true,
+       "__name__ 5": true,
+       "__name__ 6": true,
+       "__name__ 7": true,
+       "__name__ 8": true,
+       "__name__ 9": true,
+       "__name__ 10": true,
+       "__name__ 11": true,
+       "job": true,
+       "job 1": true,
+       "job 2": true,
+       "job 3": true,
+       "job 4": true,
+       "job 5": true,
+       "job 6": true,
+       "job 7": true,
+       "job 8": true,
+       "job 9": true,
+       "job 10": true,
+       "job 11": true,
+       "instance": true,
+       "instance 1": true,
+       "instance 2": true,
+       "instance 3": true,
+       "instance 4": true,
+       "instance 5": true,
+       "instance 6": true,
+       "instance 7": true,
+       "instance 8": true,
+       "instance 9": true,
+       "instance 10": true,
+       "instance 11": true,
+       "Value #A": true,
+       "Value #B": true
+      },
+      "renameByName": {
+       "Value #C": "Auditeurs",
+       "Value #D": "Pic",
+       "Value #E": "Bitrate",
+       "Value #F": "En ligne",
+       "Value #G": "Flux OK",
+       "Value #H": "IP uniques",
+       "mount": "Mount",
+       "name": "Radio",
+       "artist": "Artiste",
+       "title": "Titre en cours",
+       "genre": "Genre",
+       "description": "Description",
+       "url": "Site",
+       "server_type": "Format",
+       "samplerate": "Hz",
+       "channels": "Canaux"
+      },
+      "indexByName": {
+       "mount": 0,
+       "name": 1,
+       "artist": 2,
+       "title": 3,
+       "genre": 4,
+       "Value #C": 5,
+       "Value #D": 6,
+       "Value #E": 7,
+       "Value #F": 8,
+       "Value #G": 9,
+       "Value #H": 10,
+       "description": 11,
+       "url": 12,
+       "server_type": 13,
+       "samplerate": 14,
+       "channels": 15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Auditeurs — total et top 10 radios",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(icecast_listeners{mount=~\"$mount\"})",
+     "legendFormat": "TOTAL",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "topk(10, icecast_listeners{mount=~\"$mount\"})",
+     "legendFormat": "{{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "title": "Auditeurs par lecteur",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 17,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum by (player)(icecast_listeners_by_player{mount=~\"$mount\"})",
+     "legendFormat": "{{player}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 25,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "title": "Top 15 radios (auditeurs maintenant)",
+   "type": "bargauge",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 25,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "topk(15, icecast_listeners{mount=~\"$mount\"})",
+     "legendFormat": "{{mount}}",
+     "format": "time_series",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 11,
+   "title": "Arrivées / départs par minute (tous mounts)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 25,
+    "w": 12,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "rate(icecast_server_listener_arrivals_total[2m])*60",
+     "legendFormat": "arrivées",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "rate(icecast_server_listener_departures_total[2m])*60",
+     "legendFormat": "départs",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "title": "Durée moyenne d'écoute des partants",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 34,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(rate(icecast_session_duration_seconds_sum{mount=~\"$mount\"}[10m]))/sum(rate(icecast_session_duration_seconds_count{mount=~\"$mount\"}[10m]))",
+     "legendFormat": "moyenne",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "title": "Part des auditeurs partis avant … (période)",
+   "type": "bargauge",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 34,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum by (le)(increase(icecast_session_duration_seconds_bucket{mount=~\"$mount\"}[$__range])) / ignoring(le) group_left sum(increase(icecast_session_duration_seconds_count{mount=~\"$mount\"}[$__range]))",
+     "legendFormat": "≤ {{le}} s",
+     "format": "time_series",
+     "instant": true,
+     "range": false,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "id": 14,
+   "title": "Débit sortant — top 10",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 42,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "topk(10, sum by (mount)(rate(icecast_bytes_sent_total{mount=~\"$mount\"}[1m]))*8)",
+     "legendFormat": "{{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 15,
+   "title": "IP uniques / auditeurs lents",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 42,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(icecast_unique_ips{mount=~\"$mount\"})",
+     "legendFormat": "IP uniques",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "sum(icecast_slow_listeners{mount=~\"$mount\"})",
+     "legendFormat": "lents",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 16,
+   "title": "Délai avant premier octet (sonde)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 50,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_probe_ttfb_seconds{mount=~\"$mount\"}",
+     "legendFormat": "{{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 17,
+   "title": "Débit mesuré vs bitrate source",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 50,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_probe_bitrate_kbps{mount=~\"$mount\"}*1000",
+     "legendFormat": "mesuré {{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_bitrate_kbps{mount=~\"$mount\"}*1000",
+     "legendFormat": "source {{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 18,
+   "title": "Santé de l'exporter",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 58,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_up",
+     "legendFormat": "icecast joignable",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_admin_up",
+     "legendFormat": "API admin",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "icecast_scrape_duration_seconds",
+     "legendFormat": "scrape (s)",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "C"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 19,
+   "title": "Uptime des sources",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "icecast-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 58,
+    "w": 12,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "icecast-prometheus"
+     },
+     "expr": "bottomk(10, icecast_stream_uptime_seconds{mount=~\"$mount\"})",
+     "legendFormat": "{{mount}}",
+     "format": "time_series",
+     "instant": false,
+     "range": true,
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "fillOpacity": 10,
+      "lineWidth": 2,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ]
+}

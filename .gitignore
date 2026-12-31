@@ -1,0 +1,10 @@
+.env
+windows/icecast-exporter.exe
+windows/icecast.json
+linux/icecast.json
+linux/exporter.py
+linux/icecast-exporter
+dist/
+build/
+*.spec
+__pycache__/
