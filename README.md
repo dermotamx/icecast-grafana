@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dermotamx/icecast-grafana/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/dermotamx/icecast-grafana"></a>
+  <a href="https://github.com/dermotamx/icecast-grafana/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/dermotamx/icecast-grafana?sort=semver&cacheSeconds=3600"></a>
   <a href="https://github.com/dermotamx/icecast-grafana/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/dermotamx/icecast-grafana/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Docker-blue">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
